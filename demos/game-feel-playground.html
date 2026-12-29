@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>验光仪 Demo 1｜游戏跳跃与打击感沙盒</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f1218;
+      color: #eef1f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 14px;
+    }
+    .header {
+      width: min(860px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    .hint { font-size: 13px; color: #95a2b8; }
+    .stage-wrap {
+      width: min(860px, 100%);
+      background: #171b24;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    canvas {
+      width: 100%;
+      aspect-ratio: 832 / 360;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #0c0f15;
+    }
+    .controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button.act {
+      background: #252c3b;
+      color: #eef1f6;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.act:hover { background: #313b4f; }
+    button.act.primary { background: #e5a93c; color: #16140f; border-color: #e5a93c; font-weight: 600; }
+    .kbd {
+      font-size: 12px;
+      color: #8f9bb0;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>验光仪 Demo 1｜游戏跳跃与打击感沙盒</h1>
+    <span class="hint">右上角切预设 / A/B 对比 / 拨旋钮 / 关排查开关，试出你要的“脆”，一键锁定回写给 Agent</span>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="game" width="832" height="360"></canvas>
+    <div class="controls">
+      <button class="act primary" id="btnJump" type="button">跳跃 (Space / W)</button>
+      <button class="act" id="btnStrike" type="button">出刀砍靶子 (J / 点击靶子)</button>
+      <button class="act" id="btnReset" type="button">重置位置</button>
+      <span class="kbd">键盘：A/D 左右移动 · Space 长短按变高跳 · J 挥砍 · 左侧平台可测土狼跳</span>
+    </div>
+  </div>
+
+  <script src="../sdk/vibe-hud.js"></script>
+  <script>
+    const LOGIC_W = 832;
+    const LOGIC_H = 360;
+    const GROUND_Y = 300;
+    const PLATFORM = { x1: 76, x2: 256, y: 218 };
+    const DUMMY_HOME_X = 540;
+    const MAX_RUN_SPEED = 300;
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(LOGIC_W * dpr);
+      canvas.height = Math.round(LOGIC_H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    /* VIBE_HUD_SPEC_START */
+    const HUD_SPEC = {
+      "knobs": [
+        { "key": "gravity", "label": "跳跃重力", "min": 500, "max": 3200, "step": 50, "value": 2400, "unit": "px/s²" },
+        { "key": "jumpVel", "label": "起跳初速", "min": 320, "max": 850, "step": 10, "value": 670, "unit": "px/s" },
+        { "key": "fallMult", "label": "下落加速倍率", "min": 0.8, "max": 2.4, "step": 0.05, "value": 1.6, "unit": "x" },
+        { "key": "hitstopMs", "label": "命中顿帧", "min": 0, "max": 110, "step": 5, "value": 45, "unit": "ms" },
+        { "key": "shakeIntensity", "label": "震屏幅度", "min": 0, "max": 16, "step": 1, "value": 6, "unit": "px" },
+        { "key": "knockback", "label": "击退初速", "min": 40, "max": 420, "step": 10, "value": 220, "unit": "px/s" }
+      ],
+      "toggles": [
+        { "key": "flash", "label": "受击闪白（怀疑太刺眼可关）", "value": true },
+        { "key": "shake", "label": "镜头震动（怀疑发晕可关）", "value": true },
+        { "key": "trail", "label": "跳跃残影（怀疑杂乱可关）", "value": true },
+        { "key": "coyoteBuffer", "label": "土狼跳 + 预输入缓冲（怀疑不跟手开）", "value": true }
+      ],
+      "presets": [
+        {
+          "id": "mario",
+          "label": "马里奥脆",
+          "tagline": "下落利落、起跳干脆、轻微顿帧",
+          "values": {
+            "gravity": 2400,
+            "jumpVel": 670,
+            "fallMult": 1.6,
+            "hitstopMs": 45,
+            "shakeIntensity": 6,
+            "knockback": 220,
+            "coyoteMs": 100,
+            "jumpBufferMs": 110,
+            "accel": 2400,
+            "groundFriction": 2600,
+            "airControl": 0.78
+          },
+          "toggles": {
+            "flash": true,
+            "shake": true,
+            "trail": true,
+            "coyoteBuffer": true
+          }
+        },
+        {
+          "id": "hollow",
+          "label": "空洞稳",
+          "tagline": "曲线匀速可控、精准落点、克制反馈",
+          "values": {
+            "gravity": 1600,
+            "jumpVel": 560,
+            "fallMult": 1.05,
+            "hitstopMs": 28,
+            "shakeIntensity": 3,
+            "knockback": 140,
+            "coyoteMs": 90,
+            "jumpBufferMs": 100,
+            "accel": 3400,
+            "groundFriction": 3600,
+            "airControl": 0.95
+          },
+          "toggles": {
+            "flash": true,
+            "shake": true,
+            "trail": false,
+            "coyoteBuffer": true
+          }
+        },
+        {
+          "id": "brawler",
+          "label": "拳拳到肉",
+          "tagline": "重顿帧、强震屏、爆裂击退",
+          "values": {
+            "gravity": 2200,
+            "jumpVel": 610,
+            "fallMult": 1.45,
+            "hitstopMs": 75,
+            "shakeIntensity": 12,
+            "knockback": 340,
+            "coyoteMs": 85,
+            "jumpBufferMs": 95,
+            "accel": 2600,
+            "groundFriction": 2800,
+            "airControl": 0.72
+          },
+          "toggles": {
+            "flash": true,
+            "shake": true,
+            "trail": true,
+            "coyoteBuffer": true
+          }
+        },
+        {
+          "id": "floaty",
+          "label": "太空飘",
+          "tagline": "低重力长滞空、无跟手补偿（用于对比什么是“飘”）",
+          "values": {
+            "gravity": 680,
+            "jumpVel": 400,
+            "fallMult": 0.9,
+            "hitstopMs": 0,
+            "shakeIntensity": 0,
+            "knockback": 80,
+            "coyoteMs": 90,
+            "jumpBufferMs": 100,
+            "accel": 820,
+            "groundFriction": 460,
+            "airControl": 0.45
+          },
+          "toggles": {
+            "flash": false,
+            "shake": false,
+            "trail": true,
+            "coyoteBuffer": false
+          }
+        }
+      ]
+    };
+    /* VIBE_HUD_SPEC_END */
+
+    let cfg = Object.assign({}, HUD_SPEC.presets[0].values);
+    let toggles = Object.assign({}, HUD_SPEC.presets[0].toggles);
+
+    const keys = {};
+    const player = {
+      x: 170,
+      y: PLATFORM.y,
+      vx: 0,
+      vy: 0,
+      w: 34,
+      h: 34,
+      sx: 1,
+      sy: 1,
+      grounded: true,
+      onPlatform: true,
+      facing: 1,
+      slashTimer: 0,
+      coyoteTimer: 0,
+      jumpBufferTimer: 0,
+      trail: [],
+    };
+    const dummy = {
+      x: DUMMY_HOME_X,
+      y: GROUND_Y,
+      vx: 0,
+      w: 38,
+      h: 52,
+      flashTimer: 0,
+      wobble: 0,
+      returnDelay: 0,
+    };
+    const particles = [];
+    const callouts = [];
+    let hitstopRemain = 0;
+    let shakeRemain = 0;
+
+    function approach(current, target, maxDelta) {
+      if (current < target) return Math.min(current + maxDelta, target);
+      if (current > target) return Math.max(current - maxDelta, target);
+      return target;
+    }
+
+    function spawnCallout(x, y, text, color) {
+      callouts.push({
+        x,
+        y,
+        text,
+        color: color || '#7dd3fc',
+        life: 0.7,
+        maxLife: 0.7,
+      });
+    }
+
+    function spawnParticles(x, y, color) {
+      for (let i = 0; i < 14; i++) {
+        const ang = (Math.random() - 0.5) * Math.PI * 1.4;
+        const spd = 120 + Math.random() * 260;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd * player.facing,
+          vy: Math.sin(ang) * spd - 80,
+          life: 0.25 + Math.random() * 0.2,
+          maxLife: 0.45,
+          size: 3 + Math.random() * 4,
+          color,
+        });
+      }
+    }
+
+    function executeJump(kind) {
+      player.vy = -cfg.jumpVel;
+      player.grounded = false;
+      player.onPlatform = false;
+      player.coyoteTimer = 0;
+      player.jumpBufferTimer = 0;
+      player.sx = 0.76;
+      player.sy = 1.28;
+      if (kind === 'coyote') {
+        spawnCallout(player.x, player.y - player.h - 10, '土狼跳!', '#7dd3fc');
+      } else if (kind === 'buffer') {
+        spawnCallout(player.x, player.y - player.h - 10, '预输入!', '#86efac');
+      }
+    }
+
+    function getEffectiveCoyoteMs() {
+      if (!toggles.coyoteBuffer) return 0;
+      return cfg.coyoteMs > 0 ? cfg.coyoteMs : 95;
+    }
+
+    function getEffectiveJumpBufferMs() {
+      if (!toggles.coyoteBuffer) return 0;
+      return cfg.jumpBufferMs > 0 ? cfg.jumpBufferMs : 100;
+    }
+
+    function requestJump() {
+      if (player.grounded) {
+        executeJump('normal');
+        return;
+      }
+      if (toggles.coyoteBuffer && player.coyoteTimer > 0) {
+        executeJump('coyote');
+        return;
+      }
+      const bufferMs = getEffectiveJumpBufferMs();
+      if (bufferMs > 0) {
+        player.jumpBufferTimer = bufferMs / 1000;
+      }
+    }
+
+    function releaseJumpCut() {
+      if (!player.grounded && player.vy < -120) {
+        player.vy *= 0.48;
+      }
+    }
+
+    function doStrike() {
+      player.slashTimer = 0.14;
+      const dist = Math.abs((player.x + player.facing * 52) - dummy.x);
+      if (dist < 140) {
+        hitstopRemain = cfg.hitstopMs / 1000;
+        if (toggles.shake && cfg.shakeIntensity > 0) shakeRemain = 0.16;
+        if (toggles.flash) dummy.flashTimer = 0.12;
+        dummy.vx = player.facing * cfg.knockback * 2.0;
+        dummy.wobble = 0.45 * player.facing;
+        dummy.returnDelay = 0.55;
+        spawnParticles(dummy.x, dummy.y - 26, '#e5a93c');
+      }
+    }
+
+    function isJumpCode(code) {
+      return code === 'Space' || code === 'KeyW' || code === 'ArrowUp';
+    }
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (isJumpCode(e.code)) {
+        e.preventDefault();
+        if (!e.repeat) requestJump();
+      }
+      if (e.code === 'KeyJ' && !e.repeat) {
+        doStrike();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (isJumpCode(e.code)) {
+        releaseJumpCut();
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      Object.keys(keys).forEach((k) => {
+        keys[k] = false;
+      });
+    });
+
+    function strikeDummyWithAutoPosition() {
+      if (Math.abs(player.x - dummy.x) > 120) {
+        player.x = player.x <= dummy.x
+          ? Math.max(40, dummy.x - 85)
+          : Math.min(LOGIC_W - 40, dummy.x + 85);
+        player.y = GROUND_Y;
+        player.vy = 0;
+        player.grounded = true;
+        player.onPlatform = false;
+      }
+      player.facing = dummy.x >= player.x ? 1 : -1;
+      doStrike();
+    }
+
+    document.getElementById('btnJump').addEventListener('click', (e) => {
+      requestJump();
+      e.currentTarget.blur();
+    });
+    document.getElementById('btnStrike').addEventListener('click', (e) => {
+      strikeDummyWithAutoPosition();
+      e.currentTarget.blur();
+    });
+    document.getElementById('btnReset').addEventListener('click', (e) => {
+      player.x = 170;
+      player.y = PLATFORM.y;
+      player.vx = 0;
+      player.vy = 0;
+      player.grounded = true;
+      player.onPlatform = true;
+      player.coyoteTimer = 0;
+      player.jumpBufferTimer = 0;
+      player.trail = [];
+      dummy.x = DUMMY_HOME_X;
+      dummy.vx = 0;
+      dummy.returnDelay = 0;
+      e.currentTarget.blur();
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const cx = (e.clientX - rect.left) * (LOGIC_W / rect.width);
+      const cy = (e.clientY - rect.top) * (LOGIC_H / rect.height);
+      const inDummyX = Math.abs(cx - dummy.x) < 70;
+      const inDummyY = cy >= dummy.y - dummy.h - 24 && cy <= dummy.y + 18;
+      if (inDummyX && inDummyY) {
+        strikeDummyWithAutoPosition();
+      } else {
+        requestJump();
+      }
+    });
+
+    VibeHUD.mount({
+      title: '游戏手感验光仪',
+      target: 'PlatformerFeel',
+      presets: HUD_SPEC.presets,
+      knobs: HUD_SPEC.knobs,
+      toggles: HUD_SPEC.toggles,
+      onChange(st) {
+        cfg = Object.assign({}, cfg, st.values);
+        toggles = Object.assign({}, toggles, st.toggles);
+      },
+    });
+
+    function onLanding(yPos, landedOnPlatform) {
+      player.y = yPos;
+      player.vy = 0;
+      player.grounded = true;
+      player.onPlatform = landedOnPlatform;
+      player.coyoteTimer = 0;
+      player.sx = 1.26;
+      player.sy = 0.76;
+      player.trail = [];
+      if (toggles.shake && cfg.shakeIntensity > 0) {
+        shakeRemain = Math.max(shakeRemain, 0.06);
+      }
+      if (toggles.coyoteBuffer && player.jumpBufferTimer > 0) {
+        executeJump('buffer');
+      }
+    }
+
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+
+      if (hitstopRemain > 0) {
+        hitstopRemain -= dt;
+      } else {
+        const move = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+        if (move !== 0) player.facing = move;
+
+        const accel = cfg.accel != null ? cfg.accel : 2400;
+        const groundFriction = cfg.groundFriction != null ? cfg.groundFriction : 2600;
+        const airControl = cfg.airControl != null ? cfg.airControl : 0.78;
+
+        if (move !== 0) {
+          const rate = player.grounded ? accel : accel * airControl;
+          player.vx = approach(player.vx, move * MAX_RUN_SPEED, rate * dt);
+        } else {
+          const rate = player.grounded ? groundFriction : groundFriction * airControl * 0.45;
+          player.vx = approach(player.vx, 0, rate * dt);
+        }
+
+        player.x = Math.max(40, Math.min(LOGIC_W - 40, player.x + player.vx * dt));
+
+        // Walk off floating platform edge -> start coyote window
+        const footHalf = player.w * 0.35;
+        const overlapsPlatform = player.x + footHalf >= PLATFORM.x1 && player.x - footHalf <= PLATFORM.x2;
+        if (player.grounded && player.onPlatform && !overlapsPlatform) {
+          player.grounded = false;
+          player.onPlatform = false;
+          player.coyoteTimer = getEffectiveCoyoteMs() / 1000;
+        }
+
+        if (player.coyoteTimer > 0) player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+        if (player.jumpBufferTimer > 0) player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dt);
+
+        if (!player.grounded) {
+          const prevY = player.y;
+          const g = player.vy > 0 ? cfg.gravity * cfg.fallMult : cfg.gravity;
+          player.vy += g * dt;
+          player.y += player.vy * dt;
+
+          if (toggles.trail) {
+            player.trail.push({ x: player.x, y: player.y });
+            if (player.trail.length > 7) player.trail.shift();
+          } else {
+            player.trail = [];
+          }
+
+          // One-way platform landing check
+          if (player.vy >= 0 && prevY <= PLATFORM.y + 2 && player.y >= PLATFORM.y && overlapsPlatform) {
+            onLanding(PLATFORM.y, true);
+          } else if (player.y >= GROUND_Y) {
+            onLanding(GROUND_Y, false);
+          }
+        }
+
+        player.sx += (1 - player.sx) * Math.min(1, dt * 15);
+        player.sy += (1 - player.sy) * Math.min(1, dt * 15);
+        if (player.slashTimer > 0) player.slashTimer -= dt;
+
+        // Dummy knockback + pause + soft return to home
+        dummy.x += dummy.vx * dt;
+        dummy.vx *= Math.pow(0.002, dt);
+        if (Math.abs(dummy.vx) < 2) dummy.vx = 0;
+        if (dummy.x > LOGIC_W - 60) dummy.x = LOGIC_W - 60;
+        if (dummy.x < 120) dummy.x = 120;
+
+        if (dummy.returnDelay > 0) {
+          dummy.returnDelay -= dt;
+        } else if (Math.abs(dummy.x - DUMMY_HOME_X) > 0.5) {
+          dummy.x += (DUMMY_HOME_X - dummy.x) * Math.min(1, dt * 4.5);
+        }
+
+        dummy.wobble *= Math.pow(0.001, dt);
+        if (dummy.flashTimer > 0) dummy.flashTimer -= dt;
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.life -= dt;
+          pt.vy += 900 * dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = callouts.length - 1; i >= 0; i--) {
+          const c = callouts[i];
+          c.life -= dt;
+          c.y -= 34 * dt;
+          if (c.life <= 0) callouts.splice(i, 1);
+        }
+      }
+
+      if (shakeRemain > 0) shakeRemain -= dt;
+
+      // Render in logical 832x360 space
+      ctx.save();
+      if (shakeRemain > 0 && toggles.shake) {
+        const mag = cfg.shakeIntensity;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
+      ctx.fillStyle = '#0c0f15';
+      ctx.fillRect(-20, -20, LOGIC_W + 40, LOGIC_H + 40);
+
+      // Subtle grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < LOGIC_W; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, GROUND_Y);
+        ctx.stroke();
+      }
+
+      // Ground line
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(20, GROUND_Y + 1);
+      ctx.lineTo(LOGIC_W - 20, GROUND_Y + 1);
+      ctx.stroke();
+
+      // Left floating one-way platform (x: 76..256, y: 218)
+      ctx.fillStyle = '#243044';
+      ctx.fillRect(PLATFORM.x1, PLATFORM.y, PLATFORM.x2 - PLATFORM.x1, 10);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(PLATFORM.x1, PLATFORM.y, PLATFORM.x2 - PLATFORM.x1, 3);
+      ctx.fillStyle = 'rgba(147, 197, 253, 0.72)';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('单向平台（走下边缘测土狼跳）', (PLATFORM.x1 + PLATFORM.x2) / 2, PLATFORM.y + 24);
+
+      // Trail
+      player.trail.forEach((tr, idx) => {
+        ctx.fillStyle = `rgba(229, 169, 60, ${((idx + 1) / (player.trail.length + 1)) * 0.25})`;
+        ctx.fillRect(tr.x - 12, tr.y - 28, 24, 24);
+      });
+
+      // Dummy home anchor marker
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(DUMMY_HOME_X, GROUND_Y - 6);
+      ctx.lineTo(DUMMY_HOME_X, GROUND_Y + 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Dummy target
+      ctx.save();
+      ctx.translate(dummy.x, dummy.y);
+      ctx.rotate(dummy.wobble);
+      ctx.fillStyle = dummy.flashTimer > 0 ? '#ffffff' : '#3a455d';
+      ctx.fillRect(-dummy.w / 2, -dummy.h, dummy.w, dummy.h);
+      ctx.strokeStyle = '#607091';
+      ctx.strokeRect(-dummy.w / 2, -dummy.h, dummy.w, dummy.h);
+      ctx.fillStyle = '#cfd6e4';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('靶子', 0, -dummy.h - 8);
+      ctx.restore();
+
+      // Player
+      const pw = player.w * player.sx;
+      const ph = player.h * player.sy;
+      ctx.fillStyle = '#e5a93c';
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(player.x - pw / 2, player.y - ph, pw, ph, 6);
+      } else {
+        ctx.rect(player.x - pw / 2, player.y - ph, pw, ph);
+      }
+      ctx.fill();
+      ctx.fillStyle = '#16140f';
+      const eyeOffset = player.facing > 0 ? 4 : -10;
+      ctx.fillRect(player.x + eyeOffset, player.y - ph + 9, 5, 5);
+
+      // Slash arc
+      if (player.slashTimer > 0) {
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        const startA = player.facing > 0 ? -0.9 : Math.PI - 0.9;
+        const endA = player.facing > 0 ? 0.9 : Math.PI + 0.9;
+        ctx.arc(player.x + player.facing * 26, player.y - 20, 44, startA, endA);
+        ctx.stroke();
+      }
+
+      // Particles
+      particles.forEach((pt) => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+      });
+
+      // Micro-toasts (土狼跳! / 预输入!)
+      callouts.forEach((c) => {
+        ctx.globalAlpha = Math.max(0, c.life / c.maxLife);
+        ctx.fillStyle = c.color;
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(c.text, c.x, c.y);
+      });
+
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

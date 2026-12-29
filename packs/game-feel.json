@@ -1,0 +1,157 @@
+{
+  "version": "3.0.0",
+  "domain": "game-feel",
+  "title": "游戏手感与打击感",
+  "description": "游戏手感「感觉词 → 工程旋钮」映射词典、标准旋钮/排查开关定义与默认气质包",
+  "feelWordMap": {
+    "脆": {
+      "knobs": ["gravity", "fallMult", "hitstopMs"],
+      "direction": "提高重力与下落倍率、40ms左右顿帧、干脆的挤压拉伸与瞬时停顿",
+      "diagnosticSwitches": ["shake", "flash", "trail"]
+    },
+    "飘": {
+      "knobs": ["gravity", "fallMult", "airControl"],
+      "direction": "显著提高重力与下落加速倍率，收紧空中水平惯性",
+      "diagnosticSwitches": ["trail"]
+    },
+    "踩冰": {
+      "knobs": ["groundFriction", "accel"],
+      "direction": "大幅提高起步加速度与松键刹车减速度，缩短滑行距离",
+      "diagnosticSwitches": []
+    },
+    "打击感": {
+      "knobs": ["hitstopMs", "shakeIntensity", "knockback"],
+      "direction": "命中瞬间停帧(35-75ms) + 受击闪白 + 短促方向性震屏 + 强初速击退",
+      "diagnosticSwitches": ["flash", "shake"]
+    },
+    "跟手": {
+      "knobs": ["coyoteMs", "jumpBufferMs", "accel"],
+      "direction": "加入 80-120ms 土狼时间与跳跃预输入缓冲，消除输入被吞的挫败感",
+      "diagnosticSwitches": ["coyoteBuffer"]
+    }
+  },
+  "knobs": [
+    { "key": "gravity", "label": "跳跃重力", "min": 500, "max": 3200, "step": 50, "value": 2400, "unit": "px/s²" },
+    { "key": "jumpVel", "label": "起跳初速", "min": 320, "max": 850, "step": 10, "value": 670, "unit": "px/s" },
+    { "key": "fallMult", "label": "下落加速倍率", "min": 0.8, "max": 2.4, "step": 0.05, "value": 1.6, "unit": "x" },
+    { "key": "hitstopMs", "label": "命中顿帧", "min": 0, "max": 110, "step": 5, "value": 45, "unit": "ms" },
+    { "key": "shakeIntensity", "label": "震屏幅度", "min": 0, "max": 16, "step": 1, "value": 6, "unit": "px" },
+    { "key": "knockback", "label": "击退初速", "min": 40, "max": 420, "step": 10, "value": 220, "unit": "px/s" }
+  ],
+  "toggles": [
+    { "key": "flash", "label": "受击闪白（怀疑太刺眼可关）", "value": true },
+    { "key": "shake", "label": "镜头震动（怀疑发晕可关）", "value": true },
+    { "key": "trail", "label": "跳跃残影（怀疑杂乱可关）", "value": true },
+    { "key": "coyoteBuffer", "label": "土狼跳 + 预输入缓冲（怀疑不跟手开）", "value": true }
+  ],
+  "presets": [
+    {
+      "id": "mario",
+      "label": "马里奥脆",
+      "tagline": "下落利落、起跳干脆、轻微顿帧",
+      "values": {
+        "gravity": 2400,
+        "jumpVel": 670,
+        "fallMult": 1.6,
+        "hitstopMs": 45,
+        "shakeIntensity": 6,
+        "knockback": 220,
+        "coyoteMs": 100,
+        "jumpBufferMs": 110,
+        "accel": 2400,
+        "groundFriction": 2600,
+        "airControl": 0.78
+      },
+      "toggles": {
+        "flash": true,
+        "shake": true,
+        "trail": true,
+        "coyoteBuffer": true
+      }
+    },
+    {
+      "id": "hollow",
+      "label": "空洞稳",
+      "tagline": "曲线匀速可控、精准落点、克制反馈",
+      "values": {
+        "gravity": 1600,
+        "jumpVel": 560,
+        "fallMult": 1.05,
+        "hitstopMs": 28,
+        "shakeIntensity": 3,
+        "knockback": 140,
+        "coyoteMs": 90,
+        "jumpBufferMs": 100,
+        "accel": 3400,
+        "groundFriction": 3600,
+        "airControl": 0.95
+      },
+      "toggles": {
+        "flash": true,
+        "shake": true,
+        "trail": false,
+        "coyoteBuffer": true
+      }
+    },
+    {
+      "id": "brawler",
+      "label": "拳拳到肉",
+      "tagline": "重顿帧、强震屏、爆裂击退",
+      "values": {
+        "gravity": 2200,
+        "jumpVel": 610,
+        "fallMult": 1.45,
+        "hitstopMs": 75,
+        "shakeIntensity": 12,
+        "knockback": 340,
+        "coyoteMs": 85,
+        "jumpBufferMs": 95,
+        "accel": 2600,
+        "groundFriction": 2800,
+        "airControl": 0.72
+      },
+      "toggles": {
+        "flash": true,
+        "shake": true,
+        "trail": true,
+        "coyoteBuffer": true
+      }
+    },
+    {
+      "id": "floaty",
+      "label": "太空飘",
+      "tagline": "低重力长滞空、无跟手补偿（用于对比什么是“飘”）",
+      "values": {
+        "gravity": 680,
+        "jumpVel": 400,
+        "fallMult": 0.9,
+        "hitstopMs": 0,
+        "shakeIntensity": 0,
+        "knockback": 80,
+        "coyoteMs": 90,
+        "jumpBufferMs": 100,
+        "accel": 820,
+        "groundFriction": 460,
+        "airControl": 0.45
+      },
+      "toggles": {
+        "flash": false,
+        "shake": false,
+        "trail": true,
+        "coyoteBuffer": false
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "a": "割草爽游",
+      "b": "黑魂一刀秒",
+      "resolutionHint": "折中建议：玻璃大炮双向脆（敌人一刀碎，主角也脆弱但 0.3s 极速重开）"
+    },
+    {
+      "a": "真实物理惯性",
+      "b": "极度跟手零延迟",
+      "resolutionHint": "二者互斥：动作游戏优先保跟手，只在视觉动画上保留惯性假象"
+    }
+  ]
+}

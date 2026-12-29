@@ -1,0 +1,233 @@
+{
+  "version": "3.0.0",
+  "domain": "web-design",
+  "title": "网页视觉与风格气质",
+  "description": "通用网页视觉「感觉词 → 实时 CSS 旋钮」词典、6 套 WCAG AA 流派预设与 4 项反向排查开关",
+  "feelWordMap": {
+    "太土": {
+      "knobs": ["radius", "density", "borderAlpha", "shadowStrength"],
+      "direction": "收敛全站主色为单一克制强调色，弱化粗边框与过重投影，拉开留白与字号层级",
+      "diagnosticSwitches": ["hideDecor", "softBorders"]
+    },
+    "呼吸感": {
+      "knobs": ["density", "fontSize", "shadowStrength"],
+      "direction": "调高空间呼吸密度系数（1.05x-1.25x），适度放宽基础字号与面板内边距，降低同屏压迫",
+      "diagnosticSwitches": ["softBorders", "singleColumn"]
+    },
+    "高级感": {
+      "knobs": ["borderAlpha", "shadowStrength", "radius", "density"],
+      "direction": "用低噪表面亮度分层与微弱边框替代生硬分割线，收敛高饱和装饰元素",
+      "diagnosticSwitches": ["hideDecor", "softBorders"]
+    },
+    "专业工具感": {
+      "knobs": ["density", "radius", "borderAlpha", "fontSize"],
+      "direction": "收紧空间密度（0.85x-0.95x）、小圆角（2-8px）、清晰 1px 边框与低投影，让数据与操作区优先",
+      "diagnosticSwitches": ["flatSharp"]
+    },
+    "压抑/太挤": {
+      "knobs": ["density", "splitRatio", "fontSize"],
+      "direction": "增大密度留白系数并调整主栏占比，必要时切单栏专注流消除双栏挤压感",
+      "diagnosticSwitches": ["singleColumn", "softBorders"]
+    },
+    "AI味/廉价渐变": {
+      "knobs": ["shadowStrength", "borderAlpha", "radius"],
+      "direction": "去除过度发光投影与冗余花哨徽章，改用纯平或克制的单色表面层次",
+      "diagnosticSwitches": ["hideDecor", "flatSharp"]
+    },
+    "太花哨": {
+      "knobs": ["borderAlpha", "shadowStrength", "radius"],
+      "direction": "隐藏次要副标题、装饰徽章与冗余点缀，降低视觉噪音并收敛边框与阴影",
+      "diagnosticSwitches": ["hideDecor", "flatSharp", "softBorders"]
+    }
+  },
+  "knobs": [
+    { "key": "density", "label": "空间呼吸感（密度）", "min": 0.75, "max": 1.4, "step": 0.05, "value": 1, "unit": "x" },
+    { "key": "radius", "label": "圆角半径", "min": 0, "max": 20, "step": 2, "value": 10, "unit": "px" },
+    { "key": "fontSize", "label": "基础字号", "min": 12, "max": 17, "step": 0.5, "value": 14, "unit": "px" },
+    { "key": "borderAlpha", "label": "边框存在感", "min": 0, "max": 45, "step": 3, "value": 16, "unit": "%" },
+    { "key": "shadowStrength", "label": "投影强度", "min": 0, "max": 40, "step": 2, "value": 24, "unit": "%" },
+    { "key": "splitRatio", "label": "主栏占比", "min": 45, "max": 75, "step": 5, "value": 60, "unit": "%" }
+  ],
+  "toggles": [
+    { "key": "hideDecor", "label": "隐藏装饰副标/徽章（排查太花哨）", "value": false },
+    { "key": "softBorders", "label": "弱化生硬边框（用微弱层级替代）", "value": false },
+    { "key": "flatSharp", "label": "纯平锐利模式（去投影 + 0 圆角）", "value": false },
+    { "key": "singleColumn", "label": "单栏专注流（收起双栏压迫感）", "value": false }
+  ],
+  "presets": [
+    {
+      "id": "studio-dark",
+      "label": "剪辑室暗金",
+      "tagline": "低噪深灰表面分层 + 暖金单一强调色 + 专业工作台质感",
+      "values": {
+        "bg": "#111318",
+        "surface": "#191c24",
+        "surfaceSubtle": "#151820",
+        "surfaceElevated": "#20242f",
+        "text": "#eef1f6",
+        "muted": "#9aa3b2",
+        "accent": "#e5a93c",
+        "accentText": "#111318",
+        "isDark": true,
+        "maxWidth": 1360,
+        "density": 1,
+        "radius": 10,
+        "fontSize": 14,
+        "borderAlpha": 16,
+        "shadowStrength": 24,
+        "splitRatio": 60
+      },
+      "toggles": {
+        "hideDecor": false,
+        "softBorders": false,
+        "flatSharp": false,
+        "singleColumn": false
+      }
+    },
+    {
+      "id": "linear-slate",
+      "label": "Linear 冷灰极客",
+      "tagline": "冷灰深底 + 靛蓝微光点缀 + 克制低噪现代工具感",
+      "values": {
+        "bg": "#0c0e12",
+        "surface": "#14171f",
+        "surfaceSubtle": "#10131a",
+        "surfaceElevated": "#1c202b",
+        "text": "#edf0f7",
+        "muted": "#949eb3",
+        "accent": "#818cf8",
+        "accentText": "#0c0e12",
+        "isDark": true,
+        "maxWidth": 1320,
+        "density": 0.95,
+        "radius": 8,
+        "fontSize": 14,
+        "borderAlpha": 15,
+        "shadowStrength": 14,
+        "splitRatio": 60
+      },
+      "toggles": {
+        "hideDecor": false,
+        "softBorders": true,
+        "flatSharp": false,
+        "singleColumn": false
+      }
+    },
+    {
+      "id": "warm-paper",
+      "label": "暖纸编辑",
+      "tagline": "克制米白纸面 + 墨黑排版 + 砖红点缀的柔和阅读感",
+      "values": {
+        "bg": "#f5f2eb",
+        "surface": "#fbf9f4",
+        "surfaceSubtle": "#efeae0",
+        "surfaceElevated": "#ffffff",
+        "text": "#1f1d1a",
+        "muted": "#635c53",
+        "accent": "#c04b2d",
+        "accentText": "#ffffff",
+        "isDark": false,
+        "maxWidth": 1280,
+        "density": 1.05,
+        "radius": 8,
+        "fontSize": 14.5,
+        "borderAlpha": 18,
+        "shadowStrength": 8,
+        "splitRatio": 60
+      },
+      "toggles": {
+        "hideDecor": false,
+        "softBorders": false,
+        "flatSharp": false,
+        "singleColumn": false
+      }
+    },
+    {
+      "id": "swiss-contrast",
+      "label": "瑞士高对比",
+      "tagline": "高对比纯白网格 + 国际蓝 + 锐利秩序与极低阴影",
+      "values": {
+        "bg": "#f8fafc",
+        "surface": "#ffffff",
+        "surfaceSubtle": "#f1f5f9",
+        "surfaceElevated": "#ffffff",
+        "text": "#0f172a",
+        "muted": "#475569",
+        "accent": "#1d4ed8",
+        "accentText": "#ffffff",
+        "isDark": false,
+        "maxWidth": 1320,
+        "density": 1,
+        "radius": 4,
+        "fontSize": 14,
+        "borderAlpha": 24,
+        "shadowStrength": 4,
+        "splitRatio": 60
+      },
+      "toggles": {
+        "hideDecor": false,
+        "softBorders": false,
+        "flatSharp": false,
+        "singleColumn": false
+      }
+    },
+    {
+      "id": "terminal-green",
+      "label": "终端绿黑客",
+      "tagline": "极窄紧凑密度 + 2px 锐角 + 零投影高信噪比命令行气质",
+      "values": {
+        "bg": "#090d0b",
+        "surface": "#101714",
+        "surfaceSubtle": "#0c120f",
+        "surfaceElevated": "#16201b",
+        "text": "#e2f2e9",
+        "muted": "#88a897",
+        "accent": "#22c55e",
+        "accentText": "#07120b",
+        "isDark": true,
+        "maxWidth": 1400,
+        "density": 0.85,
+        "radius": 2,
+        "fontSize": 13.5,
+        "borderAlpha": 24,
+        "shadowStrength": 0,
+        "splitRatio": 60
+      },
+      "toggles": {
+        "hideDecor": false,
+        "softBorders": false,
+        "flatSharp": false,
+        "singleColumn": false
+      }
+    },
+    {
+      "id": "midnight-soft",
+      "label": "柔和午夜蓝",
+      "tagline": "舒展留白 + 柔和午夜蓝基底 + 天青点缀与圆润卡片",
+      "values": {
+        "bg": "#0f172a",
+        "surface": "#182338",
+        "surfaceSubtle": "#131c30",
+        "surfaceElevated": "#21304a",
+        "text": "#f1f5f9",
+        "muted": "#94a3b8",
+        "accent": "#38bdf8",
+        "accentText": "#0b1220",
+        "isDark": true,
+        "maxWidth": 1320,
+        "density": 1.15,
+        "radius": 14,
+        "fontSize": 14.5,
+        "borderAlpha": 12,
+        "shadowStrength": 22,
+        "splitRatio": 60
+      },
+      "toggles": {
+        "hideDecor": false,
+        "softBorders": true,
+        "flatSharp": false,
+        "singleColumn": false
+      }
+    }
+  ]
+}

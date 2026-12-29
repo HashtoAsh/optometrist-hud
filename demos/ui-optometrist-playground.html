@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>通用内心意图验光沙盒｜视觉 + 布局 + 文案三合一</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --surface: #191c24;
+      --surface-subtle: #151820;
+      --surface-elevated: #20242f;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #e5a93c;
+      --accent-text: #111318;
+      --accent-soft: rgba(229, 169, 60, 0.15);
+      --border: rgba(154, 163, 178, 0.16);
+      --border-strong: rgba(154, 163, 178, 0.28);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-tagline {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .domain-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+
+    .domain-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: calc(var(--radius-sm) - 2px);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .domain-tab:hover {
+      color: var(--text);
+    }
+
+    .domain-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .workspace {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-pane.hidden {
+      display: none;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .callout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+    }
+
+    .callout-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 60fr) minmax(280px, 40fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border-radius: var(--radius-sm);
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .diag-column {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code-sample {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .token-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .swatch-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      display: inline-block;
+    }
+
+    /* Tab 2: 布局与信息架构预览容器 */
+    .ia-shell {
+      margin: 0 auto;
+      width: 100%;
+      max-width: var(--ia-max-width, 1120px);
+      display: flex;
+      flex-direction: column;
+      gap: var(--ia-gap, 18px);
+      transition: max-width 0.18s ease;
+    }
+
+    .ia-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ia-shell.is-compact-header .ia-header {
+      padding: 10px 14px;
+    }
+
+    .ia-shell.is-compact-header .ia-header-sub {
+      display: none;
+    }
+
+    .ia-body {
+      display: grid;
+      grid-template-columns: minmax(0, var(--ia-main-fr, 70fr)) minmax(220px, var(--ia-side-fr, 30fr));
+      gap: var(--ia-gap, 18px);
+      align-items: start;
+    }
+
+    .ia-shell.is-single-flow .ia-body {
+      grid-template-columns: 1fr;
+    }
+
+    .ia-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ia-gap, 18px);
+    }
+
+    .ia-cards {
+      display: grid;
+      grid-template-columns: repeat(var(--ia-cols, 3), minmax(0, 1fr));
+      gap: var(--ia-gap, 18px);
+    }
+
+    .ia-side {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ia-gap, 18px);
+    }
+
+    .ia-shell.is-sticky-side .ia-side {
+      position: sticky;
+      top: 76px;
+    }
+
+    .ia-shell.is-single-flow .ia-side {
+      position: static;
+    }
+
+    .ia-shell.is-collapsed-secondary .ia-secondary {
+      display: none;
+    }
+
+    /* Tab 3: 产品文案与交互语气预览 */
+    .copy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .copy-empty {
+      padding: 22px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .copy-error {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(240, 100, 100, 0.12);
+      border: 1px solid rgba(240, 100, 100, 0.36);
+      color: var(--text);
+    }
+
+    .copy-toast {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(60, 198, 138, 0.14);
+      border: 1px solid rgba(60, 198, 138, 0.35);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .tone-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .split-grid,
+      .ia-body,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+      .diag-column,
+      .ia-side {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">通用内心意图验光仪 v3｜三合一沙盒</h1>
+        <p class="brand-tagline">别再靠文字审讯猜风格：先看真货切换、用 A/B 对比定格，再一键复制高熵指令给 Agent</p>
+      </div>
+      <nav class="domain-tabs" role="tablist" aria-label="验光领域切换">
+        <button type="button" class="domain-tab active" role="tab" aria-selected="true" data-tab="web-design">
+          ① 网页视觉与流派
+        </button>
+        <button type="button" class="domain-tab" role="tab" aria-selected="false" data-tab="layout-ia">
+          ② 布局与信息架构
+        </button>
+        <button type="button" class="domain-tab" role="tab" aria-selected="false" data-tab="copy-tone">
+          ③ 产品文案与语气
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Tab 1: 网页视觉与流派（直接挂载 PageOptometrist） -->
+    <section id="pane-web-design" class="tab-pane" role="tabpanel">
+      <div class="callout">
+        <div>
+          <strong>真机实战推荐：</strong>想在真实产品里直接验光？去「言译」工作台开启 <code>?vibe=1</code> 或点顶栏「调视觉」，零侵入实时重塑整站！
+        </div>
+        <a class="callout-link" href="../../c-vibe-compiler/web/index.html?vibe=1">打开言译真机验光 (?vibe=1)</a>
+      </div>
+
+      <div class="split-grid">
+        <div class="panel">
+          <div class="eyebrow">PAGE OPTOMETRIST · 实时网页视觉重塑</div>
+          <h2>同一套业务界面，3 秒对比 6 种工业级视觉流派</h2>
+          <p class="sub">
+            右上角正在运行通用 <code>PageOptometrist</code> 插件：实时切换 6 套 WCAG AA 配色预设、拨动 6 项空间/圆角/字号/分栏旋钮，或开启 4 项反向排查开关。点「锁定并复制给 Agent」会导出含改版 diff 与否决项的完整指令单。
+          </p>
+
+          <div class="metric-grid">
+            <div class="mini-card">
+              <div class="metric-label">本轮对齐耗时</div>
+              <div class="metric-val">12s</div>
+              <span class="badge">看货表态</span>
+            </div>
+            <div class="mini-card">
+              <div class="metric-label">WCAG AA 对比度</div>
+              <div class="metric-val">&gt;=4.5:1</div>
+              <span class="badge">6 套全检</span>
+            </div>
+            <div class="mini-card">
+              <div class="metric-label">卸载残留</div>
+              <div class="metric-val">0 行</div>
+              <span class="badge">无痕还原</span>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary">确认这套视觉方向</button>
+            <button type="button" class="btn btn-ghost">再切 A/B 对比一版</button>
+          </div>
+
+          <pre class="code-sample" id="webDesignCodePreview">// 锁定后自动导出高熵视觉改版指令单（含 theme / layout / toggles / varMap）</pre>
+        </div>
+
+        <aside class="diag-column">
+          <div class="panel">
+            <div class="eyebrow">实时 Token 摘要</div>
+            <h3>当前生效的派生视觉参数</h3>
+            <p class="sub" id="webDesignStatus">正在加载 PageOptometrist…</p>
+            <div class="token-bar">
+              <span class="swatch-group" title="bg / surface / text / accent / accentText">
+                <span class="swatch" id="swBg"></span>
+                <span class="swatch" id="swSurface"></span>
+                <span class="swatch" id="swText"></span>
+                <span class="swatch" id="swAccent"></span>
+                <span class="swatch" id="swAccentText"></span>
+              </span>
+              <span id="webTokenSummary"></span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>反向排查开关速查</h3>
+            <p class="sub">觉得太花哨？开「隐藏装饰副标/徽章」；觉得边框太死板？开「弱化生硬边框」；嫌卡片太肉？开「纯平锐利模式」；觉得双栏太挤？开「单栏专注流」。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Tab 2: 布局与信息架构（VibeHUD + layout-ia.json） -->
+    <section id="pane-layout-ia" class="tab-pane hidden" role="tabpanel">
+      <div id="iaShell" class="ia-shell is-sticky-side">
+        <div class="ia-header">
+          <div>
+            <h2>布局与信息架构实景预览区</h2>
+            <p class="sub ia-header-sub">切换右侧 4 套布局流派或拨动宽度/侧栏占比/间距/列数，实时观察首屏信息承载力变化。</p>
+          </div>
+          <span class="badge" id="iaSummaryBadge">1120px · 侧栏 30% · 3 列</span>
+        </div>
+
+        <div class="ia-body">
+          <div class="ia-main">
+            <div class="ia-cards">
+              <div class="panel">
+                <div class="eyebrow">核心模块 01</div>
+                <h3>主操作工作区</h3>
+                <p class="sub">承载用户 80% 停留时间的首要任务，列数越多同屏信息越密，列数越少阅读越轻松。</p>
+              </div>
+              <div class="panel">
+                <div class="eyebrow">核心模块 02</div>
+                <h3>实时结果预览</h3>
+                <p class="sub">根据区块留白间距（8px - 36px）动态调节“驾驶舱紧密度”与“编辑部呼吸感”。</p>
+              </div>
+              <div class="panel ia-secondary">
+                <div class="eyebrow">次要模块 03</div>
+                <h3>辅助统计指标</h3>
+                <p class="sub">觉得页面信息过载时，勾选 HUD 里的「折叠次要信息块」即可一键藏起此类辅助块。</p>
+              </div>
+              <div class="panel ia-secondary">
+                <div class="eyebrow">次要模块 04</div>
+                <h3>历史变更记录</h3>
+                <p class="sub">高频工作台常保留在 4 列驾驶舱中；专注文档流下通常默认折叠或后置。</p>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>主文档 / 列表详情区</h3>
+              <p class="sub">
+                当页面开启「强制单栏阅读流」时，右侧辅助栏会自动退回下方且取消吸顶，适合专注填表或长文阅读；关闭后恢复按侧栏占比切分的双栏并行工作区。
+              </p>
+            </div>
+          </div>
+
+          <aside class="ia-side">
+            <div class="panel">
+              <div class="eyebrow">侧栏参考面板</div>
+              <h3>上下文与快捷检查</h3>
+              <p class="sub">开启「侧栏吸顶跟随」后，页面滚动时此面板会保持停留在视野右上角。</p>
+            </div>
+            <div class="panel ia-secondary">
+              <div class="eyebrow">次要侧栏块</div>
+              <h3>补充帮助提示</h3>
+              <p class="sub">开启「折叠次要信息块」后本块自动隐去，帮助判断页面是否因为冗余信息显得杂乱。</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 产品文案与交互语气（VibeHUD + copy-tone.json） -->
+    <section id="pane-copy-tone" class="tab-pane hidden" role="tabpanel">
+      <div class="panel">
+        <div class="eyebrow">COPY &amp; TONE OPTOMETRIST · 文案语气实时改写</div>
+        <h2>同样的功能场景，用 4 套语气包 + 3 个排查开关现场对比“人话程度”</h2>
+        <p class="sub">
+          反复切换「禁用感叹号」「去黑话译大白话」「行动优先」三个开关，下方空状态、按钮、报错提示和保存 Toast 会立即发生肉眼可见的真实改写。
+        </p>
+        <div class="tone-pills" id="copyToneMeta"></div>
+      </div>
+
+      <div class="copy-grid">
+        <div class="panel">
+          <div class="eyebrow">场景 A · 空状态卡片 + 主次按钮</div>
+          <div class="copy-empty">
+            <h3>还没有数据</h3>
+            <p class="sub" id="copyEmptyState"></p>
+            <div class="cta-row">
+              <button type="button" class="btn btn-primary" id="copyPrimaryCta"></button>
+              <button type="button" class="btn btn-ghost" id="copySecondaryCta"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="eyebrow">场景 B · 报错提示 + 保存反馈 Toast</div>
+          <div class="copy-error">
+            <strong>异常提示：</strong>
+            <span id="copyErrorMsg"></span>
+          </div>
+          <div class="copy-toast" id="copyToastSaved"></div>
+          <pre class="code-sample" id="copyDiffNote"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../sdk/vibe-hud.js"></script>
+  <script src="../sdk/page-optometrist.js"></script>
+  <script>
+    /* VIBE_LAYOUT_SPEC_START */
+    const LAYOUT_IA_SPEC = {
+      "knobs": [
+        { "key": "maxWidth", "label": "内容最大宽度", "min": 760, "max": 1480, "step": 40, "value": 1120, "unit": "px" },
+        { "key": "sidebarRatio", "label": "侧栏占比", "min": 20, "max": 45, "step": 5, "value": 30, "unit": "%" },
+        { "key": "sectionGap", "label": "区块留白间距", "min": 8, "max": 36, "step": 2, "value": 18, "unit": "px" },
+        { "key": "cardColumns", "label": "信息卡片列数", "min": 1, "max": 4, "step": 1, "value": 3, "unit": "列" }
+      ],
+      "toggles": [
+        { "key": "stickySide", "label": "侧栏吸顶跟随（长页面防丢上下文）", "value": true },
+        { "key": "collapseSecondary", "label": "折叠次要信息块（排查信息过载）", "value": false },
+        { "key": "singleFlow", "label": "强制单栏阅读流（去掉多栏干扰）", "value": false },
+        { "key": "compactHeader", "label": "压缩顶栏高度（把首屏还给内容）", "value": false }
+      ],
+      "presets": [
+        {
+          "id": "single-focus",
+          "label": "单栏专注流",
+          "tagline": "线性阅读、窄栏居中、隐藏次要模块，适合长文档与表单",
+          "values": {
+            "maxWidth": 840,
+            "sidebarRatio": 25,
+            "sectionGap": 24,
+            "cardColumns": 1
+          },
+          "toggles": {
+            "stickySide": false,
+            "collapseSecondary": true,
+            "singleFlow": true,
+            "compactHeader": true
+          }
+        },
+        {
+          "id": "golden-split",
+          "label": "黄金双栏",
+          "tagline": "70/30 主次分明 + 侧栏吸顶 + 舒适留白，通用 SaaS 默认首选",
+          "values": {
+            "maxWidth": 1120,
+            "sidebarRatio": 30,
+            "sectionGap": 18,
+            "cardColumns": 3
+          },
+          "toggles": {
+            "stickySide": true,
+            "collapseSecondary": false,
+            "singleFlow": false,
+            "compactHeader": false
+          }
+        },
+        {
+          "id": "wide-workbench",
+          "label": "宽屏工作台",
+          "tagline": "1360px 宽屏 + 35% 诊断辅助栏，适合编辑器与多任务工具",
+          "values": {
+            "maxWidth": 1360,
+            "sidebarRatio": 35,
+            "sectionGap": 16,
+            "cardColumns": 3
+          },
+          "toggles": {
+            "stickySide": true,
+            "collapseSecondary": false,
+            "singleFlow": false,
+            "compactHeader": false
+          }
+        },
+        {
+          "id": "dense-cockpit",
+          "label": "高密度驾驶舱",
+          "tagline": "4 列高信息密度 + 紧凑顶栏 + 极窄间距，一屏掌控全局状态",
+          "values": {
+            "maxWidth": 1440,
+            "sidebarRatio": 25,
+            "sectionGap": 10,
+            "cardColumns": 4
+          },
+          "toggles": {
+            "stickySide": true,
+            "collapseSecondary": false,
+            "singleFlow": false,
+            "compactHeader": true
+          }
+        }
+      ]
+    };
+    /* VIBE_LAYOUT_SPEC_END */
+
+    /* VIBE_COPY_SPEC_START */
+    const COPY_TONE_SPEC = {
+      "knobs": [
+        { "key": "brevity", "label": "精简度（越高越短）", "min": 1, "max": 5, "step": 1, "value": 4, "unit": "/5" },
+        { "key": "directness", "label": "直接度（直给结论）", "min": 1, "max": 5, "step": 1, "value": 4, "unit": "/5" },
+        { "key": "warmth", "label": "温度感（人情味）", "min": 1, "max": 5, "step": 1, "value": 2, "unit": "/5" }
+      ],
+      "toggles": [
+        { "key": "noExclamation", "label": "禁用感叹号（去掉营销/兴奋感）", "value": true },
+        { "key": "noJargon", "label": "去黑话译大白话（排查端着/AI腔）", "value": true },
+        { "key": "actionFirst", "label": "行动优先（先给下一步操作）", "value": true }
+      ],
+      "presets": [
+        {
+          "id": "pro-restrained",
+          "label": "克制专业",
+          "tagline": "清晰、平稳、低噪音，像优秀桌面工具与工程文档",
+          "values": {
+            "brevity": 4,
+            "directness": 4,
+            "warmth": 2,
+            "samples": {
+              "emptyState": "当前工作空间尚未完成数据链路初始化，你可以先导入一份项目配置来打通协作闭环。",
+              "primaryCta": "立即导入项目配置",
+              "secondaryCta": "浏览示例模板",
+              "errorMsg": "请求超时，当前同步链路未能响应，建议稍后重试或检查本地网络环境！",
+              "toastSaved": "配置已成功同步并落盘！"
+            }
+          },
+          "toggles": {
+            "noExclamation": true,
+            "noJargon": true,
+            "actionFirst": true
+          }
+        },
+        {
+          "id": "sharp-blunt",
+          "label": "干脆直给",
+          "tagline": "零废话、动词开头、极速扫读，适合效率狂魔与高频工作台",
+          "values": {
+            "brevity": 5,
+            "directness": 5,
+            "warmth": 1,
+            "samples": {
+              "emptyState": "这里还是空的，尚未接入业务链路，拖入 JSON 或新建一条记录即可开干！",
+              "primaryCta": "新建记录",
+              "secondaryCta": "导入 JSON",
+              "errorMsg": "保存失败：接口返回 504 网关超时，系统未能完成状态闭环，请检查服务后重试！",
+              "toastSaved": "已保存！"
+            }
+          },
+          "toggles": {
+            "noExclamation": true,
+            "noJargon": true,
+            "actionFirst": true
+          }
+        },
+        {
+          "id": "warm-guided",
+          "label": "温和引导",
+          "tagline": "友好有耐心、带步骤提示与安抚，适合面向大众或首次引导场景",
+          "values": {
+            "brevity": 2,
+            "directness": 3,
+            "warmth": 5,
+            "samples": {
+              "emptyState": "欢迎来到这里！目前还没有任何项目内容，别担心，从一份官方模板开始就能轻松赋能你的工作流！",
+              "primaryCta": "挑选一个顺手的模板",
+              "secondaryCta": "先看看使用演示",
+              "errorMsg": "哎呀，刚刚网络开小差导致提交链路中断了！你的草稿已安全保留，点下面重试就好！",
+              "toastSaved": "太棒了，你的修改已经妥妥存好啦！"
+            }
+          },
+          "toggles": {
+            "noExclamation": false,
+            "noJargon": false,
+            "actionFirst": false
+          }
+        },
+        {
+          "id": "geek-minimal",
+          "label": "极客冷淡",
+          "tagline": "终端式高信噪比、保留必要技术标识、零情绪修饰",
+          "values": {
+            "brevity": 5,
+            "directness": 5,
+            "warmth": 1,
+            "samples": {
+              "emptyState": "0 records. 当前上下文未绑定配置快照，粘贴 Token 或执行 init 初始化。",
+              "primaryCta": "执行 init",
+              "secondaryCta": "粘贴 JSON",
+              "errorMsg": "ERR_TIMEOUT: 上游同步链路无响应 (504)，本地快照未受影响。",
+              "toastSaved": "Snapshot saved."
+            }
+          },
+          "toggles": {
+            "noExclamation": true,
+            "noJargon": false,
+            "actionFirst": true
+          }
+        }
+      ]
+    };
+    /* VIBE_COPY_SPEC_END */
+
+    const JARGON_MAP = [
+      ['数据链路初始化', '数据准备'],
+      ['打通协作闭环', '开始协作'],
+      ['接入业务链路', '导入数据'],
+      ['完成状态闭环', '完成保存'],
+      ['赋能你的工作流', '加快日常工作'],
+      ['提交链路中断了', '提交失败了'],
+      ['上游同步链路', '服务器连接'],
+      ['同步链路', '网络连接'],
+      ['同步并落盘', '保存'],
+      ['当前上下文未绑定配置快照', '还没有导入配置文件'],
+      ['粘贴 Token', '粘贴密钥'],
+      ['本地快照', '本地草稿'],
+    ];
+
+    function rewriteCopy(rawSamples, values, toggles) {
+      const s = Object.assign({
+        emptyState: '',
+        primaryCta: '',
+        secondaryCta: '',
+        errorMsg: '',
+        toastSaved: '',
+      }, rawSamples || {});
+
+      const notes = [];
+      let emptyState = String(s.emptyState || '');
+      let primaryCta = String(s.primaryCta || '');
+      let secondaryCta = String(s.secondaryCta || '');
+      let errorMsg = String(s.errorMsg || '');
+      let toastSaved = String(s.toastSaved || '');
+
+      if (toggles.noJargon) {
+        notes.push('[去黑话] 已把链路/闭环/赋能/落盘/上下文等术语替换为大白话');
+        JARGON_MAP.forEach(([from, to]) => {
+          emptyState = emptyState.split(from).join(to);
+          errorMsg = errorMsg.split(from).join(to);
+          toastSaved = toastSaved.split(from).join(to);
+        });
+      }
+
+      if (toggles.noExclamation) {
+        notes.push('[禁感叹号] 已去掉感叹号与过度兴奋修饰词');
+        const calm = (str, dropEndDot) => {
+          let out = str
+            .replace(/太棒了，?/g, '')
+            .replace(/哎呀，?/g, '')
+            .replace(/啦([！!])/g, '。')
+            .replace(/！+/g, '。')
+            .replace(/!+/g, '.');
+          if (dropEndDot) out = out.replace(/[。.]+$/g, '');
+          return out.trim();
+        };
+        emptyState = calm(emptyState, false);
+        errorMsg = calm(errorMsg, false);
+        toastSaved = calm(toastSaved, true);
+      }
+
+      if (Number(values.brevity) >= 5) {
+        notes.push('[极简 5/5] 已压缩主按钮与提示冗余词');
+        primaryCta = primaryCta.replace(/^立即|^挑选一个顺手的/, '');
+        toastSaved = toastSaved.replace(/你的修改已经妥妥存好/, '已保存');
+      } else if (Number(values.warmth) >= 4 && !toggles.noExclamation) {
+        notes.push('[高温度] 保留友好引导与情绪安抚');
+      }
+
+      if (toggles.actionFirst) {
+        notes.push('[行动优先] 已将下一步可执行操作提前至句首');
+        if (!emptyState.startsWith('先')) {
+          emptyState = `先点「${primaryCta}」开始。${emptyState}`;
+        }
+        if (!errorMsg.startsWith('请先')) {
+          errorMsg = `请先重试一次或检查网络（原因：${errorMsg.replace(/[。！!]+$/, '')}）。`;
+        }
+      }
+
+      if (notes.length === 0) {
+        notes.push('当前展示该预设原始微文案，试着勾选右侧排查开关观察实时改写效果。');
+      }
+
+      return { emptyState, primaryCta, secondaryCta, errorMsg, toastSaved, notes };
+    }
+
+    const tabButtons = Array.from(document.querySelectorAll('.domain-tab'));
+    const panes = {
+      'web-design': document.getElementById('pane-web-design'),
+      'layout-ia': document.getElementById('pane-layout-ia'),
+      'copy-tone': document.getElementById('pane-copy-tone'),
+    };
+
+    const swBg = document.getElementById('swBg');
+    const swSurface = document.getElementById('swSurface');
+    const swText = document.getElementById('swText');
+    const swAccent = document.getElementById('swAccent');
+    const swAccentText = document.getElementById('swAccentText');
+    const webTokenSummary = document.getElementById('webTokenSummary');
+    const webDesignStatus = document.getElementById('webDesignStatus');
+    const webDesignCodePreview = document.getElementById('webDesignCodePreview');
+
+    const iaShell = document.getElementById('iaShell');
+    const iaSummaryBadge = document.getElementById('iaSummaryBadge');
+
+    const copyToneMeta = document.getElementById('copyToneMeta');
+    const copyEmptyState = document.getElementById('copyEmptyState');
+    const copyPrimaryCta = document.getElementById('copyPrimaryCta');
+    const copySecondaryCta = document.getElementById('copySecondaryCta');
+    const copyErrorMsg = document.getElementById('copyErrorMsg');
+    const copyToastSaved = document.getElementById('copyToastSaved');
+    const copyDiffNote = document.getElementById('copyDiffNote');
+
+    let activeHud = null;
+
+    function destroyActiveHud() {
+      if (activeHud && typeof activeHud.destroy === 'function') {
+        activeHud.destroy();
+      }
+      activeHud = null;
+    }
+
+    function mountWebDesignTab() {
+      activeHud = PageOptometrist.mount({
+        title: '网页视觉验光仪',
+        target: 'UniversalWebUI',
+        initialPreset: 'studio-dark',
+        selectors: {
+          container: '.workspace',
+          panels: '.panel',
+          splitGrid: '.split-grid',
+          stickySide: '.diag-column',
+          decor: '.brand-tagline, .eyebrow, .badge',
+          codeText: '.code-sample',
+        },
+        onChange(st, derived) {
+          swBg.style.background = derived.bg;
+          swSurface.style.background = derived.surface;
+          swText.style.background = derived.text;
+          swAccent.style.background = derived.accent;
+          swAccentText.style.background = derived.accentText;
+          webTokenSummary.textContent =
+            `bg ${derived.bg} · accent ${derived.accent} · density ${derived.density}x · radius ${derived.radius} · font ${derived.fontSizePx} · split ${derived.splitRatio}%`;
+          const slotLabel = st.ab && st.ab.activeSlot === 'A'
+            ? `对比中：基准 A（${st.ab.slotALabel}）`
+            : (st.modified ? '工作态 B（已微调）' : '工作态 B');
+          webDesignStatus.textContent = `${slotLabel} · 模式：${derived.isDark ? '暗色基底' : '亮色基底'}`;
+          webDesignCodePreview.textContent = JSON.stringify({
+            theme: { bg: derived.bg, surface: derived.surface, accent: derived.accent, accentText: derived.accentText },
+            layout: { density: derived.density, radius: derived.radius, fontSize: derived.fontSizePx, splitRatio: derived.splitRatio },
+            toggles: st.toggles,
+          }, null, 2);
+        },
+      });
+    }
+
+    function mountLayoutIaTab() {
+      activeHud = VibeHUD.mount({
+        title: '布局与信息架构验光',
+        target: 'LayoutIA',
+        initialPreset: 'golden-split',
+        presets: LAYOUT_IA_SPEC.presets,
+        knobs: LAYOUT_IA_SPEC.knobs,
+        toggles: LAYOUT_IA_SPEC.toggles,
+        onChange(st) {
+          const v = st.values;
+          const t = st.toggles;
+          iaShell.style.setProperty('--ia-max-width', `${v.maxWidth}px`);
+          iaShell.style.setProperty('--ia-main-fr', `${Math.max(20, 100 - v.sidebarRatio)}fr`);
+          iaShell.style.setProperty('--ia-side-fr', `${v.sidebarRatio}fr`);
+          iaShell.style.setProperty('--ia-gap', `${v.sectionGap}px`);
+          iaShell.style.setProperty('--ia-cols', String(v.cardColumns));
+          iaShell.classList.toggle('is-sticky-side', Boolean(t.stickySide));
+          iaShell.classList.toggle('is-collapsed-secondary', Boolean(t.collapseSecondary));
+          iaShell.classList.toggle('is-single-flow', Boolean(t.singleFlow));
+          iaShell.classList.toggle('is-compact-header', Boolean(t.compactHeader));
+          iaSummaryBadge.textContent =
+            `${v.maxWidth}px · 侧栏 ${v.sidebarRatio}% · 间距 ${v.sectionGap}px · ${v.cardColumns} 列${t.singleFlow ? ' · 单栏流' : ''}`;
+        },
+      });
+    }
+
+    function mountCopyToneTab() {
+      activeHud = VibeHUD.mount({
+        title: '产品文案语气验光',
+        target: 'CopyTone',
+        initialPreset: 'pro-restrained',
+        presets: COPY_TONE_SPEC.presets,
+        knobs: COPY_TONE_SPEC.knobs,
+        toggles: COPY_TONE_SPEC.toggles,
+        onChange(st) {
+          const v = st.values;
+          const t = st.toggles;
+          const out = rewriteCopy(v.samples, v, t);
+          copyEmptyState.textContent = out.emptyState;
+          copyPrimaryCta.textContent = out.primaryCta;
+          copySecondaryCta.textContent = out.secondaryCta;
+          copyErrorMsg.textContent = out.errorMsg;
+          copyToastSaved.textContent = out.toastSaved;
+          copyDiffNote.textContent = out.notes.join('\n');
+
+          while (copyToneMeta.firstChild) copyToneMeta.removeChild(copyToneMeta.firstChild);
+          [
+            `精简 ${v.brevity}/5`,
+            `直接 ${v.directness}/5`,
+            `温度 ${v.warmth}/5`,
+            t.noExclamation ? '禁感叹号: 开' : '禁感叹号: 关',
+            t.noJargon ? '去黑话: 开' : '去黑话: 关',
+            t.actionFirst ? '行动优先: 开' : '行动优先: 关',
+          ].forEach((label) => {
+            const pill = document.createElement('span');
+            pill.className = 'badge';
+            pill.textContent = label;
+            copyToneMeta.appendChild(pill);
+          });
+        },
+      });
+    }
+
+    function activateTab(tabId) {
+      destroyActiveHud();
+      tabButtons.forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      Object.keys(panes).forEach((id) => {
+        panes[id].classList.toggle('hidden', id !== tabId);
+      });
+
+      if (tabId === 'web-design') mountWebDesignTab();
+      else if (tabId === 'layout-ia') mountLayoutIaTab();
+      else if (tabId === 'copy-tone') mountCopyToneTab();
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+
+    activateTab('web-design');
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{
+  "version": "3.0.0",
+  "domain": "copy-tone",
+  "title": "产品文案与交互语气",
+  "description": "产品微文案与交互语气「感觉词 → 语气旋钮」词典、3 旋钮、3 排查开关与 4 套内置真实微文案样本的预设",
+  "feelWordMap": {
+    "太官腔/端着": {
+      "knobs": ["directness", "brevity"],
+      "direction": "去掉“赋能/抓手/链路/闭环”等黑话，把被动说明改为主语清晰的大白话动作指引",
+      "diagnosticSwitches": ["noJargon", "actionFirst"]
+    },
+    "像营销号/太浮夸": {
+      "knobs": ["warmth", "brevity"],
+      "direction": "禁用感叹号与过度兴奋副词，收敛语气为克制陈述，只保留事实与下一步操作",
+      "diagnosticSwitches": ["noExclamation", "noJargon"]
+    },
+    "太冰冷/像报错": {
+      "knobs": ["warmth", "directness"],
+      "direction": "提高温度感并在报错文案里补充可执行恢复路径，避免只丢冷冰冰的错误码",
+      "diagnosticSwitches": ["actionFirst", "noJargon"]
+    },
+    "太啰嗦": {
+      "knobs": ["brevity", "directness"],
+      "direction": "砍掉铺垫语与重复解释，首句直接给核心动作和结果反馈",
+      "diagnosticSwitches": ["actionFirst", "noExclamation"]
+    },
+    "干脆利落": {
+      "knobs": ["brevity", "directness"],
+      "direction": "动词开头、短句直给、结果明确，每个交互元素控制在 4-12 字内",
+      "diagnosticSwitches": ["noExclamation", "noJargon", "actionFirst"]
+    }
+  },
+  "knobs": [
+    { "key": "brevity", "label": "精简度（越高越短）", "min": 1, "max": 5, "step": 1, "value": 4, "unit": "/5" },
+    { "key": "directness", "label": "直接度（直给结论）", "min": 1, "max": 5, "step": 1, "value": 4, "unit": "/5" },
+    { "key": "warmth", "label": "温度感（人情味）", "min": 1, "max": 5, "step": 1, "value": 2, "unit": "/5" }
+  ],
+  "toggles": [
+    { "key": "noExclamation", "label": "禁用感叹号（去掉营销/兴奋感）", "value": true },
+    { "key": "noJargon", "label": "去黑话译大白话（排查端着/AI腔）", "value": true },
+    { "key": "actionFirst", "label": "行动优先（先给下一步操作）", "value": true }
+  ],
+  "presets": [
+    {
+      "id": "pro-restrained",
+      "label": "克制专业",
+      "tagline": "清晰、平稳、低噪音，像优秀桌面工具与工程文档",
+      "values": {
+        "brevity": 4,
+        "directness": 4,
+        "warmth": 2,
+        "samples": {
+          "emptyState": "当前工作空间尚未完成数据链路初始化，你可以先导入一份项目配置来打通协作闭环。",
+          "primaryCta": "立即导入项目配置",
+          "secondaryCta": "浏览示例模板",
+          "errorMsg": "请求超时，当前同步链路未能响应，建议稍后重试或检查本地网络环境！",
+          "toastSaved": "配置已成功同步并落盘！"
+        }
+      },
+      "toggles": {
+        "noExclamation": true,
+        "noJargon": true,
+        "actionFirst": true
+      }
+    },
+    {
+      "id": "sharp-blunt",
+      "label": "干脆直给",
+      "tagline": "零废话、动词开头、极速扫读，适合效率狂魔与高频工作台",
+      "values": {
+        "brevity": 5,
+        "directness": 5,
+        "warmth": 1,
+        "samples": {
+          "emptyState": "这里还是空的，尚未接入业务链路，拖入 JSON 或新建一条记录即可开干！",
+          "primaryCta": "新建记录",
+          "secondaryCta": "导入 JSON",
+          "errorMsg": "保存失败：接口返回 504 网关超时，系统未能完成状态闭环，请检查服务后重试！",
+          "toastSaved": "已保存！"
+        }
+      },
+      "toggles": {
+        "noExclamation": true,
+        "noJargon": true,
+        "actionFirst": true
+      }
+    },
+    {
+      "id": "warm-guided",
+      "label": "温和引导",
+      "tagline": "友好有耐心、带步骤提示与安抚，适合面向大众或首次引导场景",
+      "values": {
+        "brevity": 2,
+        "directness": 3,
+        "warmth": 5,
+        "samples": {
+          "emptyState": "欢迎来到这里！目前还没有任何项目内容，别担心，从一份官方模板开始就能轻松赋能你的工作流！",
+          "primaryCta": "挑选一个顺手的模板",
+          "secondaryCta": "先看看使用演示",
+          "errorMsg": "哎呀，刚刚网络开小差导致提交链路中断了！你的草稿已安全保留，点下面重试就好！",
+          "toastSaved": "太棒了，你的修改已经妥妥存好啦！"
+        }
+      },
+      "toggles": {
+        "noExclamation": false,
+        "noJargon": false,
+        "actionFirst": false
+      }
+    },
+    {
+      "id": "geek-minimal",
+      "label": "极客冷淡",
+      "tagline": "终端式高信噪比、保留必要技术标识、零情绪修饰",
+      "values": {
+        "brevity": 5,
+        "directness": 5,
+        "warmth": 1,
+        "samples": {
+          "emptyState": "0 records. 当前上下文未绑定配置快照，粘贴 Token 或执行 init 初始化。",
+          "primaryCta": "执行 init",
+          "secondaryCta": "粘贴 JSON",
+          "errorMsg": "ERR_TIMEOUT: 上游同步链路无响应 (504)，本地快照未受影响。",
+          "toastSaved": "Snapshot saved."
+        }
+      },
+      "toggles": {
+        "noExclamation": true,
+        "noJargon": false,
+        "actionFirst": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "version": "3.0.0",
+  "domain": "layout-ia",
+  "title": "页面布局与信息架构",
+  "description": "页面空间结构与信息层级「感觉词 → 布局旋钮」词典、4 旋钮、4 排查开关与 4 套经典布局流派预设",
+  "feelWordMap": {
+    "太挤/喘不过气": {
+      "knobs": ["sectionGap", "cardColumns", "maxWidth"],
+      "direction": "加大区块留白间距并减少单行卡片列数，折叠非核心辅助块释放视觉焦点",
+      "diagnosticSwitches": ["collapseSecondary", "singleFlow"]
+    },
+    "太散/抓不到重点": {
+      "knobs": ["maxWidth", "sidebarRatio", "sectionGap"],
+      "direction": "收窄容器最大宽度并缩小区块间距，固定主次双栏比例或切单栏线性阅读流",
+      "diagnosticSwitches": ["singleFlow", "compactHeader"]
+    },
+    "首屏浪费": {
+      "knobs": ["sectionGap", "cardColumns"],
+      "direction": "压缩顶栏与冗余导语高度，让核心工作区在首屏直接露出",
+      "diagnosticSwitches": ["compactHeader", "collapseSecondary"]
+    },
+    "信息过载": {
+      "knobs": ["cardColumns", "sidebarRatio"],
+      "direction": "默认折叠次要统计与明细卡，把首屏视觉收敛到 1-2 个主决策区",
+      "diagnosticSwitches": ["collapseSecondary", "singleFlow"]
+    },
+    "工作台效率感": {
+      "knobs": ["maxWidth", "sidebarRatio", "cardColumns", "sectionGap"],
+      "direction": "放宽容器宽度并启用侧栏吸顶跟随，让输入/输出与诊断参考同屏并行",
+      "diagnosticSwitches": ["stickySide", "compactHeader"]
+    }
+  },
+  "knobs": [
+    { "key": "maxWidth", "label": "内容最大宽度", "min": 760, "max": 1480, "step": 40, "value": 1120, "unit": "px" },
+    { "key": "sidebarRatio", "label": "侧栏占比", "min": 20, "max": 45, "step": 5, "value": 30, "unit": "%" },
+    { "key": "sectionGap", "label": "区块留白间距", "min": 8, "max": 36, "step": 2, "value": 18, "unit": "px" },
+    { "key": "cardColumns", "label": "信息卡片列数", "min": 1, "max": 4, "step": 1, "value": 3, "unit": "列" }
+  ],
+  "toggles": [
+    { "key": "stickySide", "label": "侧栏吸顶跟随（长页面防丢上下文）", "value": true },
+    { "key": "collapseSecondary", "label": "折叠次要信息块（排查信息过载）", "value": false },
+    { "key": "singleFlow", "label": "强制单栏阅读流（去掉多栏干扰）", "value": false },
+    { "key": "compactHeader", "label": "压缩顶栏高度（把首屏还给内容）", "value": false }
+  ],
+  "presets": [
+    {
+      "id": "single-focus",
+      "label": "单栏专注流",
+      "tagline": "线性阅读、窄栏居中、隐藏次要模块，适合长文档与表单",
+      "values": {
+        "maxWidth": 840,
+        "sidebarRatio": 25,
+        "sectionGap": 24,
+        "cardColumns": 1
+      },
+      "toggles": {
+        "stickySide": false,
+        "collapseSecondary": true,
+        "singleFlow": true,
+        "compactHeader": true
+      }
+    },
+    {
+      "id": "golden-split",
+      "label": "黄金双栏",
+      "tagline": "70/30 主次分明 + 侧栏吸顶 + 舒适留白，通用 SaaS 默认首选",
+      "values": {
+        "maxWidth": 1120,
+        "sidebarRatio": 30,
+        "sectionGap": 18,
+        "cardColumns": 3
+      },
+      "toggles": {
+        "stickySide": true,
+        "collapseSecondary": false,
+        "singleFlow": false,
+        "compactHeader": false
+      }
+    },
+    {
+      "id": "wide-workbench",
+      "label": "宽屏工作台",
+      "tagline": "1360px 宽屏 + 35% 诊断辅助栏，适合编辑器与多任务工具",
+      "values": {
+        "maxWidth": 1360,
+        "sidebarRatio": 35,
+        "sectionGap": 16,
+        "cardColumns": 3
+      },
+      "toggles": {
+        "stickySide": true,
+        "collapseSecondary": false,
+        "singleFlow": false,
+        "compactHeader": false
+      }
+    },
+    {
+      "id": "dense-cockpit",
+      "label": "高密度驾驶舱",
+      "tagline": "4 列高信息密度 + 紧凑顶栏 + 极窄间距，一屏掌控全局状态",
+      "values": {
+        "maxWidth": 1440,
+        "sidebarRatio": 25,
+        "sectionGap": 10,
+        "cardColumns": 4
+      },
+      "toggles": {
+        "stickySide": true,
+        "collapseSecondary": false,
+        "singleFlow": false,
+        "compactHeader": true
+      }
+    }
+  ]
+}
